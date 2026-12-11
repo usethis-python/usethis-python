@@ -478,7 +478,7 @@ class INIFileManager(KeyValueFileManager[INIDocument], metaclass=ABCMeta):
         if section_key not in root:
             return
 
-        if option_key not in root[section_key]:
+        if isinstance(section_key, str) and option_key not in root[section_key]:
             return
 
         if not isinstance(section_key, str) or not isinstance(option_key, str):

@@ -50,7 +50,7 @@ dynamic = [
   "version",
 ]
 dependencies = [
-  "configupdater>=3.2",
+  "configupdater>=4.1.1",
   "grimp>=3.14",
   "identify[license]>=2.6",
   "packaging>=20.9",

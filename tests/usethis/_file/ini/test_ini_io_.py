@@ -1149,6 +1149,35 @@ key =
                 """\
 [section]
 key = value
+
+[new_section]
+new_key = new_value
+"""
+            )
+
+        def test_new_section_separated_by_blank_line(self, tmp_path: Path):
+            # Arrange
+            class MyINIFileManager(INIFileManager):
+                @property
+                @override
+                def relative_path(self) -> Path:
+                    return Path("valid.ini")
+
+            valid_file = tmp_path / "valid.ini"
+            valid_file.write_text("[section]\nkey = value\n")
+
+            # Act
+            with change_cwd(tmp_path), MyINIFileManager() as manager:
+                manager.set_value(
+                    keys=["new_section", "new_key"], value="new_value", exists_ok=True
+                )
+
+            # Assert
+            assert (tmp_path / "valid.ini").read_text() == (
+                """\
+[section]
+key = value
+
 [new_section]
 new_key = new_value
 """

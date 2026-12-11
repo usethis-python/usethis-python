@@ -15,6 +15,7 @@ on:
                     - cryptography
                     - datamodel-code-generator
                     - dulwich
+                    - filelock
                     - gitpython
                     - idna
                     - msgpack

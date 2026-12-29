@@ -128,6 +128,56 @@ class TestAddExampleTest:
             tmp_path / "tests" / "test_example.py"
         ).read_text() == "existing content"
 
+    @pytest.mark.parametrize(
+        ("tests_dir", "test_file"),
+        [
+            ("tests", "test_existing.py"),
+            ("tests", "existing_test.py"),
+            ("tests", "nested/test_existing.py"),
+            ("test", "existing_test.py"),
+        ],
+    )
+    def test_existing_test_file(
+        self,
+        tmp_path: Path,
+        capfd: pytest.CaptureFixture[str],
+        tests_dir: str,
+        test_file: str,
+    ):
+        # Arrange
+        existing = tmp_path / tests_dir / test_file
+        existing.parent.mkdir(parents=True)
+        content = "def test_existing():\n    assert True\n"
+        existing.write_text(content)
+
+        # Act
+        with change_cwd(tmp_path):
+            add_example_test()
+
+        # Assert
+        assert not (tmp_path / tests_dir / "test_example.py").exists()
+        assert existing.read_text() == content
+        out, _ = capfd.readouterr()
+        assert out == ""
+
+    def test_non_test_files(self, tmp_path: Path, capfd: pytest.CaptureFixture[str]):
+        # Arrange
+        tests_dir = tmp_path / "tests"
+        tests_dir.mkdir()
+        (tests_dir / "conftest.py").touch()
+        (tests_dir / "helper.py").touch()
+        (tests_dir / "test_not_python.txt").touch()
+        (tests_dir / "test_directory.py").mkdir()
+
+        # Act
+        with change_cwd(tmp_path):
+            add_example_test()
+
+        # Assert
+        assert (tests_dir / "test_example.py").exists()
+        out, _ = capfd.readouterr()
+        assert out == "✔ Writing '/tests/test_example.py'.\n"
+
     def test_uses_test_dir_when_exists(
         self, tmp_path: Path, capfd: pytest.CaptureFixture[str]
     ):

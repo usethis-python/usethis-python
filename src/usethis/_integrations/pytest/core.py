@@ -43,6 +43,14 @@ def add_example_test() -> None:
         # Early exit; example test already exists
         return
 
+    # Use pytest's default test-file patterns without importing project tests.
+    if any(
+        path.is_file()
+        for pattern in ("test_*.py", "*_test.py")
+        for path in tests_dir.rglob(pattern)
+    ):
+        return
+
     tick_print(f"Writing '/{tests_dir_name}/test_example.py'.")
     (tests_dir / "test_example.py").write_text(_EXAMPLE_TEST_CONTENT, encoding="utf-8")
 
